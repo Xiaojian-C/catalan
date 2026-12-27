@@ -1,0 +1,16 @@
+<!doctype html><meta charset=utf-8><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex"><title>Català</title><p id="msg" style="text-align:center;margin:20vh auto;font:18px system-ui">正在打开 Català…</p>
+<script>
+(async()=>{
+ const id='catalan.pages.key',hash=location.hash.slice(1),fresh=/^[A-Za-z0-9_-]{43}$/.test(hash);
+ const k=fresh?hash:sessionStorage.getItem(id);
+ if(!k)throw Error();
+ if(fresh)history.replaceState(null,'',location.pathname);
+ const key=await crypto.subtle.importKey('raw',Uint8Array.from(atob(k.replaceAll('-','+').replaceAll('_','/')+'='),c=>c.charCodeAt(0)),'AES-GCM',false,['decrypt']);
+ const r=await fetch('Llibre.html.bin?v=ef4996b40408477d97f8f99c',{cache:'no-store'});
+ const buf=new Uint8Array(await r.arrayBuffer());
+ const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:buf.slice(0,12),additionalData:new TextEncoder().encode('Llibre.html')},key,buf.slice(12));
+ const html=await new Response(new Blob([plain]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+ sessionStorage.setItem(id,k);
+ document.open();document.write(html);document.close();
+})().catch(()=>{document.getElementById('msg').textContent='请用完整的个人学习链接在新版浏览器中打开。'});
+</script>
